@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.box{width:80%;margin:auto;padding:60px 0;font-family:sans-serif;text-align:center}
+.box select,.box input{padding:10px;margin:8px;border:1px solid #ccc}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:20px 0}
+th{background:#f44366;color:white}
+th,td{padding:12px;border:1px solid #ddd}
+.course-col h1{color:#f44366}
+@media(max-width:700px){.row{flex-direction:column;gap:15px}.box{width:92%}}
+</style>
+</head>
+<body>
+<section class="sub-header">
+<nav>
+<a href="index.html"><img src="image/logo.png" alt="School logo"></a>
+<div class="nav-links"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="courses.html">Courses</a></li>
+<li><a href="blog.html">Blog</a></li>
+<li><a href="contact.html">Contact</a></li>
+<li><a href="dashboard.html">Dashboard</a></li>
+<li><a href="attendance.html">Attendance</a></li>
+</ul></div>
+</nav>
+<h1>Login</h1>
+</section>
+<section class="box">
+<form id="form">
+<p><input type="text" id="user" placeholder="Username" autocomplete="username" required></p>
+<p><input type="password" id="pass" placeholder="Password" autocomplete="current-password" required></p>
+<button type="submit" class="hero-btn red-btn">Login</button>
+<p id="msg" role="status"></p>
+</form>
+</section>
+<section class="footer">
+<p>Made by Mst. Tahmina Akter. All Rights Reserved</p>
+</section>
+<script>
+// Demo login: ekhane username ar password change korun
+const USER = "teacher", PASS = "1234";
+document.getElementById("form").onsubmit = e => {
+  e.preventDefault();
+  if(document.getElementById("user").value.trim()===USER && document.getElementById("pass").value===PASS){
+    sessionStorage.setItem("loggedIn","yes");
+    location.href = "dashboard.html";
+  } else {
+    document.getElementById("msg").textContent = "Username ba password vul hoyeche.";
+  }
+};
+</script>
+</body>
+</html>

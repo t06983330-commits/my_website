@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.box{width:80%;margin:auto;padding:60px 0;font-family:sans-serif;text-align:center}
+.box select,.box input{padding:10px;margin:8px;border:1px solid #ccc}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:20px 0}
+th{background:#f44366;color:white}
+th,td{padding:12px;border:1px solid #ddd}
+.course-col h1{color:#f44366}
+@media(max-width:700px){.row{flex-direction:column;gap:15px}.box{width:92%}}
+</style>
+<script>
+if(sessionStorage.getItem("loggedIn")!=="yes") location.replace("login.html");
+</script>
+</head>
+<body>
+<section class="sub-header">
+<nav>
+<a href="index.html"><img src="image/logo.png" alt="School logo"></a>
+<div class="nav-links"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="courses.html">Courses</a></li>
+<li><a href="blog.html">Blog</a></li>
+<li><a href="contact.html">Contact</a></li>
+<li><a href="dashboard.html">Dashboard</a></li>
+<li><a href="attendance.html">Attendance</a></li>
+<li><a href="#" onclick="sessionStorage.removeItem('loggedIn');location.replace('login.html');return false;">Logout</a></li>
+</ul></div>
+</nav>
+<h1>Student Dashboard</h1>
+</section>
+<section class="box">
+<label>Student: <select id="student"></select></label>
+<h3 id="info"></h3>
+<div class="row">
+<div class="course-col"><h3>Present</h3><h1 id="present"></h1></div>
+<div class="course-col"><h3>Absent</h3><h1 id="absent"></h1></div>
+<div class="course-col"><h3>Attendance</h3><h1 id="percent"></h1></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Status</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<a href="attendance.html" class="hero-btn red-btn">Take Attendance</a>
+</section>
+<section class="footer">
+<p>Made by Mst. Tahmina Akter. All Rights Reserved</p>
+</section>
+<script>
+// Student list: ekhane nijer student der nam likhun
+const students = [
+  {roll:1, name:"Lubaba Khan", cls:"SSC"},
+  {roll:2, name:"Jubair Khan", cls:"SSC"},
+  {roll:3, name:"Nusrat Jahan", cls:"SSC"},
+  {roll:4, name:"Rakib Hasan", cls:"SSC"}
+];
+let data = {};   // { "date": { roll: true/false } }
+try { data = JSON.parse(localStorage.getItem("attendance")) || {}; } catch(e) {}
+const $ = id => document.getElementById(id);
+$("student").innerHTML = students.map(s => `<option value="${s.roll}">${s.name}</option>`).join("");
+function show(){
+  const s = students.find(x => x.roll == $("student").value);
+  const days = Object.keys(data).sort().reverse().filter(k => s.roll in data[k]);
+  const p = days.filter(k => data[k][s.roll]).length;
+  $("info").textContent = `Roll: ${s.roll} | Class: ${s.cls}`;
+  $("present").textContent = p;
+  $("absent").textContent = days.length - p;
+  $("percent").textContent = days.length ? Math.round(p*100/days.length) + "%" : "0%";
+  $("rows").innerHTML = days.map(k => `<tr><td>${k}</td><td>${data[k][s.roll]?"Present":"Absent"}</td></tr>`).join("")
+    || `<tr><td colspan="2">Ekhono kono attendance save kora hoyni.</td></tr>`;
+}
+$("student").onchange = show;
+show();
+</script>
+</body>
+</html>

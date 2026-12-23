@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Sheet</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.box{width:80%;margin:auto;padding:60px 0;font-family:sans-serif;text-align:center}
+.box select,.box input{padding:10px;margin:8px;border:1px solid #ccc}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:20px 0}
+th{background:#f44366;color:white}
+th,td{padding:12px;border:1px solid #ddd}
+.course-col h1{color:#f44366}
+@media(max-width:700px){.row{flex-direction:column;gap:15px}.box{width:92%}}
+</style>
+<script>
+if(sessionStorage.getItem("loggedIn")!=="yes") location.replace("login.html");
+</script>
+</head>
+<body>
+<section class="sub-header">
+<nav>
+<a href="index.html"><img src="image/logo.png" alt="School logo"></a>
+<div class="nav-links"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="courses.html">Courses</a></li>
+<li><a href="blog.html">Blog</a></li>
+<li><a href="contact.html">Contact</a></li>
+<li><a href="dashboard.html">Dashboard</a></li>
+<li><a href="attendance.html">Attendance</a></li>
+<li><a href="#" onclick="sessionStorage.removeItem('loggedIn');location.replace('login.html');return false;">Logout</a></li>
+</ul></div>
+</nav>
+<h1>Attendance Sheet</h1>
+</section>
+<section class="box">
+<label>Date: <input type="date" id="date"></label>
+<div class="table-wrap"><table>
+<thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Present</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<button class="hero-btn red-btn" id="save">Save Attendance</button>
+<p id="msg" role="status"></p>
+</section>
+<section class="footer">
+<p>Made by Mst. Tahmina Akter. All Rights Reserved</p>
+</section>
+<script>
+// Student list: ekhane nijer student der nam likhun
+const students = [
+  {roll:1, name:"Lubaba Khan", cls:"SSC"},
+  {roll:2, name:"Jubair Khan", cls:"SSC"},
+  {roll:3, name:"Nusrat Jahan", cls:"SSC"},
+  {roll:4, name:"Rakib Hasan", cls:"SSC"}
+];
+let data = {};   // { "date": { roll: true/false } }
+try { data = JSON.parse(localStorage.getItem("attendance")) || {}; } catch(e) {}
+const $ = id => document.getElementById(id);
+const d = new Date();
+$("date").value = new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function show(){
+  const day = data[$("date").value] || {};
+  $("rows").innerHTML = students.map(s =>
+    `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td>
+     <td><input type="checkbox" data-roll="${s.roll}" ${day[s.roll]?"checked":""}></td></tr>`).join("");
+  $("msg").textContent = "";
+}
+$("date").onchange = show;
+$("save").onclick = () => {
+  if(!$("date").value){ $("msg").textContent = "Age date select korun."; return; }
+  const day = {};
+  document.querySelectorAll("[data-roll]").forEach(c => day[c.dataset.roll] = c.checked);
+  data[$("date").value] = day;
+  try {
+    localStorage.setItem("attendance", JSON.stringify(data));
+    $("msg").textContent = "Attendance saved.";
+  } catch(e) { $("msg").textContent = "Save hoyni. Browser storage bondho ache."; }
+};
+show();
+</script>
+</body>
+</html>
